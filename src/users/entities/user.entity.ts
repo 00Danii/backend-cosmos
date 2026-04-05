@@ -10,4 +10,7 @@ export class User {
 
   @Column({ default: 0 })
   score!: number;
+
+  @Column({ default: 100 })
+  balance!: number;
 }
