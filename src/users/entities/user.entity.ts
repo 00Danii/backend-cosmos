@@ -8,6 +8,6 @@ export class User {
   @Column()
   username!: string;
 
-  @Column()
-  score: number = 0;
+  @Column({ default: 0 })
+  score!: number;
 }
