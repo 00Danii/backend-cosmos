@@ -11,8 +11,11 @@ export class GameController {
   }
 
   @Post('action')
-  action(@Body('sessionId') sessionId: string) {
-    return this.service.action(sessionId);
+  action(
+    @Body('sessionId') sessionId: string,
+    @Body('type') type: string, // tick | boost | secure
+  ) {
+    return this.service.action(sessionId, type);
   }
 
   @Post('cashout')

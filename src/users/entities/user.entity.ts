@@ -13,4 +13,7 @@ export class User {
 
   @Column({ default: 100 })
   balance!: number;
+
+  @Column({ default: 5 })
+  energy!: number;
 }

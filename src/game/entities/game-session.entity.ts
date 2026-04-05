@@ -25,4 +25,7 @@ export class GameSession {
 
   @Column({ default: false })
   crashed!: boolean;
+
+  @Column({ type: 'float', default: 1 })
+  riskModifier!: number;
 }

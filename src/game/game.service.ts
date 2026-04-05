@@ -20,21 +20,29 @@ export class GameService {
     const user = await this.userRepository.findOneBy({ id: userId });
 
     if (!user) throw new Error('Usuario no encontrado');
-    if (user.balance < 10) throw new Error('Saldo insuficiente');
 
-    user.balance -= 10;
+    // sistema balance + energía
+    if (user.balance >= 10) {
+      user.balance -= 10;
+    } else if (user.energy > 0) {
+      user.energy -= 1;
+    } else {
+      throw new Error('No tienes suficiente balance o energía para jugar');
+    }
+
     await this.userRepository.save(user);
 
     const game = this.gameRepository.create({
       userId,
       bet: 10,
+      riskModifier: 1,
     });
 
     return this.gameRepository.save(game);
   }
 
-  // ACTION (tick)
-  async action(sessionId: string) {
+  // ACTION (tick / boost / secure)
+  async action(sessionId: string, type: string) {
     const game = await this.gameRepository.findOneBy({ id: sessionId });
 
     if (!game || !game.isActive) {
@@ -46,6 +54,22 @@ export class GameService {
     // multiplicador
     game.multiplier = 1 + game.tick * 0.15;
 
+    // acciones del jugador
+    if (type === 'boost') {
+      game.multiplier += 0.5;
+      game.riskModifier *= 1.4;
+    }
+
+    if (type === 'secure') {
+      const user = await this.userRepository.findOneBy({ id: game.userId });
+      if (user) {
+        const secured = game.reward * 0.3;
+        user.balance += secured;
+        game.reward *= 0.7;
+        await this.userRepository.save(user);
+      }
+    }
+
     // reward
     game.reward = game.bet * game.multiplier;
 
@@ -54,7 +78,6 @@ export class GameService {
 
     // eventos
     let event: 'boost' | 'high_risk' | 'safe_zone' | null = null;
-    let riskModifier = 1;
 
     const eventRoll = Math.random();
 
@@ -63,12 +86,13 @@ export class GameService {
       game.multiplier += 1;
     } else if (eventRoll < 0.15) {
       event = 'high_risk';
-      riskModifier = 1.5;
+      game.riskModifier *= 1.5;
     } else if (eventRoll < 0.2) {
       event = 'safe_zone';
-      riskModifier = 0.5;
+      game.riskModifier *= 0.5;
     }
-    const crashChance = baseCrash * riskModifier;
+
+    const crashChance = baseCrash * game.riskModifier;
 
     // crash
     if (Math.random() < crashChance) {
@@ -111,6 +135,7 @@ export class GameService {
     return {
       reward: game.reward,
       balance: user.balance,
+      energy: user.energy,
     };
   }
 }
