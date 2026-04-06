@@ -21,7 +21,11 @@ export class GameService {
 
     if (!user) throw new Error('Usuario no encontrado');
 
-    // sistema balance + energía
+    // RESCATE (muy importante)
+    if (user.balance <= 0 && user.energy <= 0) {
+      user.energy = 3;
+    }
+
     if (user.balance >= 10) {
       user.balance -= 10;
     } else if (user.energy > 0) {
@@ -41,8 +45,8 @@ export class GameService {
     return this.gameRepository.save(game);
   }
 
-  // ACTION (tick / boost / secure)
-  async action(sessionId: string, type: string) {
+  // ACTION
+  async action(sessionId: string, type: string = 'tick') {
     const game = await this.gameRepository.findOneBy({ id: sessionId });
 
     if (!game || !game.isActive) {
@@ -51,29 +55,34 @@ export class GameService {
 
     game.tick += 1;
 
-    // multiplicador
-    game.multiplier = 1 + game.tick * 0.15;
+    // multiplicador más balanceado
+    game.multiplier = 1 + game.tick * 0.12;
 
-    // acciones del jugador
+    // reward base
+    game.reward = game.bet * game.multiplier;
+
+    // BOOST (más agresivo)
     if (type === 'boost') {
-      game.multiplier += 0.5;
-      game.riskModifier *= 1.4;
+      game.multiplier += 0.8; // antes 0.5
+      game.riskModifier *= 1.6; // más peligro
+      game.reward = game.bet * game.multiplier;
     }
 
+    // SECURE (mejorado)
     if (type === 'secure') {
       const user = await this.userRepository.findOneBy({ id: game.userId });
+
       if (user) {
-        const secured = game.reward * 0.3;
+        const secured = game.reward * 0.4; // antes 30%
         user.balance += secured;
-        game.reward *= 0.7;
+
+        game.reward *= 0.6; // pierdes parte pero sigues
+
         await this.userRepository.save(user);
       }
     }
 
-    // reward
-    game.reward = game.bet * game.multiplier;
-
-    // crash no lineal
+    // crash base
     const baseCrash = 1 - Math.exp(-0.12 * game.tick);
 
     // eventos
@@ -84,6 +93,7 @@ export class GameService {
     if (eventRoll < 0.08) {
       event = 'boost';
       game.multiplier += 1;
+      game.reward = game.bet * game.multiplier;
     } else if (eventRoll < 0.15) {
       event = 'high_risk';
       game.riskModifier *= 1.5;
@@ -109,6 +119,7 @@ export class GameService {
       crashed: game.crashed,
       event,
       tick: game.tick,
+      message: this.getMessage(type, event, game.crashed),
     };
   }
 
@@ -137,5 +148,19 @@ export class GameService {
       balance: user.balance,
       energy: user.energy,
     };
+  }
+
+  // MENSAJES (CLAVE para entender el juego)
+  getMessage(type: string, event: string | null, crashed: boolean) {
+    if (crashed) return 'CRASH! Perdiste todo';
+
+    if (type === 'boost') return 'BOOST: más ganancia, más riesgo';
+    if (type === 'secure') return 'Aseguraste parte de tus ganancias';
+
+    if (event === 'boost') return 'Evento boost!';
+    if (event === 'high_risk') return 'Zona de alto riesgo';
+    if (event === 'safe_zone') return 'Zona segura';
+
+    return 'Subiendo...';
   }
 }
