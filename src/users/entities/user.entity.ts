@@ -1,19 +1,69 @@
-import { Entity, PrimaryGeneratedColumn, Column } from 'typeorm';
+// user/user.entity.ts
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+} from 'typeorm';
 
-@Entity()
+@Entity('users')
 export class User {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 
+  // ── Perfil ─────────────────────────────────
+  @Column({ unique: true })
+  email!: string;
+
   @Column()
+  passwordHash!: string;
+
+  @Column({ nullable: true })
   username!: string;
 
-  @Column({ default: 0 })
-  score!: number;
+  @Column({ nullable: true })
+  avatarUrl!: string;
 
-  @Column({ default: 100 })
+  // ── Wallet ──────────────────────────────────
+  @Column({ type: 'decimal', default: 0, precision: 12, scale: 2 })
   balance!: number;
 
-  @Column({ default: 5 })
-  energy!: number;
+  @Column({ type: 'decimal', default: 0, precision: 12, scale: 2 })
+  totalEarned!: number;
+
+  @Column({ type: 'decimal', default: 0, precision: 12, scale: 2 })
+  totalSpent!: number;
+
+  @Column({ type: 'decimal', default: 0, precision: 12, scale: 2 })
+  savings!: number;
+
+  // ── Progresión ──────────────────────────────
+  @Column({ default: 1 })
+  level!: number;
+
+  @Column({ type: 'decimal', default: 0, precision: 10, scale: 2 })
+  xp!: number;
+
+  @Column({ default: 0 })
+  streak!: number; // días consecutivos activo
+
+  @Column({ type: 'datetime', nullable: true })
+  lastActiveAt!: Date;
+
+  // ── Métricas financieras ────────────────────
+  @Column({ type: 'decimal', default: 0, precision: 5, scale: 2 })
+  riskScore!: number; // 0–100
+
+  @Column({ type: 'decimal', default: 0, precision: 5, scale: 2 })
+  stabilityScore!: number; // 0–100
+
+  @Column({ default: false })
+  isActive!: boolean;
+
+  @CreateDateColumn()
+  createdAt!: Date;
+
+  @UpdateDateColumn()
+  updatedAt!: Date;
 }

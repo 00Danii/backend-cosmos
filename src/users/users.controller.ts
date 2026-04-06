@@ -1,42 +1,52 @@
+/* eslint-disable @typescript-eslint/no-unsafe-member-access */
+/* eslint-disable @typescript-eslint/no-unsafe-argument */
+// user/user.controller.ts
 import {
   Controller,
   Get,
-  Post,
-  Body,
   Patch,
-  Param,
   Delete,
+  Body,
+  UseGuards,
+  Request,
 } from '@nestjs/common';
-import { UsersService } from './users.service';
-import { CreateUserDto } from './dto/create-user.dto';
+import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
+import { UserService } from './users.service';
 import { UpdateUserDto } from './dto/update-user.dto';
+import { UpdateWalletDto } from './dto/update-wallet.dto';
 
+@UseGuards(JwtAuthGuard)
 @Controller('users')
-export class UsersController {
-  constructor(private readonly usersService: UsersService) {}
+export class UserController {
+  constructor(private readonly userService: UserService) {}
 
-  @Post()
-  create(@Body() createUserDto: CreateUserDto) {
-    return this.usersService.create(createUserDto);
+  @Get('me')
+  getProfile(@Request() req) {
+    return this.userService.findById(req.user.id);
   }
 
-  @Get()
-  findAll() {
-    return this.usersService.findAll();
+  @Patch('me')
+  updateProfile(@Request() req, @Body() dto: UpdateUserDto) {
+    return this.userService.update(req.user.id, dto);
   }
 
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.usersService.findOne(id);
+  @Get('me/wallet')
+  getWallet(@Request() req) {
+    return this.userService.findById(req.user.id);
   }
 
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateUserDto: UpdateUserDto) {
-    return this.usersService.update(id, updateUserDto);
+  @Patch('me/wallet')
+  updateWallet(@Request() req, @Body() dto: UpdateWalletDto) {
+    return this.userService.updateWallet(req.user.id, dto);
   }
 
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.usersService.remove(id);
+  @Get('me/stats')
+  getStats(@Request() req) {
+    return this.userService.getStats(req.user.id);
+  }
+
+  @Delete('me')
+  remove(@Request() req) {
+    return this.userService.remove(req.user.id);
   }
 }

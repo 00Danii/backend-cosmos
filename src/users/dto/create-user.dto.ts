@@ -1,8 +1,14 @@
-/* eslint-disable @typescript-eslint/no-unsafe-call */
-import { IsNotEmpty, IsString } from 'class-validator';
+// user/dto/create-user.dto.ts
+import { IsEmail, IsString, MinLength } from 'class-validator';
 
 export class CreateUserDto {
+  @IsEmail()
+  email!: string;
+
   @IsString()
-  @IsNotEmpty()
+  @MinLength(8)
+  password!: string;
+
+  @IsString()
   username!: string;
 }
