@@ -8,6 +8,7 @@ import { ConfigModule } from '@nestjs/config';
 import { SessionModule } from './session/session.module';
 import { BusinessModule } from './business/business.module';
 import { CharacterModule } from './character/character.module';
+import { EconomyModule } from './economy/economy.module';
 
 @Module({
   imports: [
@@ -25,6 +26,7 @@ import { CharacterModule } from './character/character.module';
     SessionModule,
     BusinessModule,
     CharacterModule,
+    EconomyModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: JwtAuthGuard }],
 })
