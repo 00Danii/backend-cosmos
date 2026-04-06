@@ -10,6 +10,7 @@ import { BusinessModule } from './business/business.module';
 import { CharacterModule } from './character/character.module';
 import { EconomyModule } from './economy/economy.module';
 import { InvestmentModule } from './investment/investment.module';
+import { EventModule } from './event/event.module';
 
 @Module({
   imports: [
@@ -29,6 +30,7 @@ import { InvestmentModule } from './investment/investment.module';
     CharacterModule,
     EconomyModule,
     InvestmentModule,
+    EventModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: JwtAuthGuard }],
 })
