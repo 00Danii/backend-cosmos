@@ -49,7 +49,10 @@ export class EconomyService {
   ) {}
 
   async getCurrent(): Promise<EconomySnapshot> {
-    const snap = await this.repo.findOne({ order: { createdAt: 'DESC' } });
+    const snap = await this.repo.findOne({
+      where: {},
+      order: { createdAt: 'DESC' },
+    });
     if (!snap) return this.createSnapshot(EconomicCycle.STABLE);
     return snap;
   }
