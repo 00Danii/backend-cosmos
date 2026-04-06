@@ -11,6 +11,7 @@ import { CharacterModule } from './character/character.module';
 import { EconomyModule } from './economy/economy.module';
 import { InvestmentModule } from './investment/investment.module';
 import { EventModule } from './event/event.module';
+import { MissionModule } from './mission/mission.module';
 
 @Module({
   imports: [
@@ -31,6 +32,7 @@ import { EventModule } from './event/event.module';
     EconomyModule,
     InvestmentModule,
     EventModule,
+    MissionModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: JwtAuthGuard }],
 })
