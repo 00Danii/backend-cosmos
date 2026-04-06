@@ -1,24 +1,26 @@
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
-/* eslint-disable @typescript-eslint/no-unsafe-call */
-// event/event-dispatcher.service.ts
-// Cron que dispara eventos aleatorios según el ciclo económico
-import { Injectable, Logger } from '@nestjs/common';
+// event/event.service.ts
+import {
+  Injectable,
+  Logger,
+  BadRequestException,
+  NotFoundException,
+} from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, LessThan } from 'typeorm';
 import {
   GameEvent,
   EventType,
   EVENT_CATALOG,
+  EventStatus,
 } from './entities/game-event.entity';
 import { EconomyService } from '../economy/economy.service';
 import { UserService } from 'src/users/users.service';
 import { WalletOperation } from 'src/users/dto';
 
 @Injectable()
-export class EventDispatcherService {
-  private readonly logger = new Logger(EventDispatcherService.name);
+export class EventService {
+  private readonly logger = new Logger(EventService.name);
 
   constructor(
     @InjectRepository(GameEvent) private eventRepo: Repository<GameEvent>,
@@ -26,34 +28,89 @@ export class EventDispatcherService {
     private userService: UserService,
   ) {}
 
-  // Cada 30 min evalúa si debe disparar eventos a usuarios activos
-  @Cron(CronExpression.EVERY_30_MINUTES)
-  async dispatchEvents() {
-    const economy = await this.economyService.getCurrent();
-    if (Math.random() > economy.eventProbability) return;
-
-    // obtener usuarios activos en la última hora
-    // const cutoff = new Date(Date.now() - 3600 * 1000);
-    // const users = await this.userService.findRecentlyActive(cutoff);
-
-    const types = Object.values(EventType);
-    const type = types[Math.floor(Math.random() * types.length)];
-    const catalog = EVENT_CATALOG[type];
-
-    for (const user of users) {
-      const expiresAt =
-        catalog.durationMin > 0
-          ? new Date(Date.now() + catalog.durationMin * 60000)
-          : undefined;
-      await this.eventRepo.save(
-        this.eventRepo.create({ userId: user.id, type, expiresAt }),
-      );
-    }
-    this.logger.log(`Evento ${type} disparado a ${users.length} usuarios`);
+  // Get all pending/expired events for a user
+  async getUserEvents(userId: string): Promise<GameEvent[]> {
+    return this.eventRepo.find({
+      where: { userId },
+      order: { triggeredAt: 'DESC' },
+    });
   }
 
-  // Aplica impacto al resolver o expirar
-  async applyImpact(event: GameEvent) {
+  // Resolve an event (player makes a decision)
+  async resolve(
+    userId: string,
+    eventId: string,
+    playerResponse?: string,
+  ): Promise<GameEvent> {
+    const event = await this.eventRepo.findOneBy({ id: eventId, userId });
+    if (!event) throw new NotFoundException('Evento no encontrado');
+    if (event.status !== EventStatus.PENDING) {
+      throw new BadRequestException('Evento ya resuelto o expirado');
+    }
+
+    // Check if expired
+    if (event.expiresAt && new Date() > event.expiresAt) {
+      event.status = EventStatus.EXPIRED;
+      event.resolvedAt = new Date();
+      return this.eventRepo.save(event);
+    }
+
+    // Apply impact
+    await this.applyImpact(event);
+
+    event.status = EventStatus.RESOLVED;
+    event.resolvedAt = new Date();
+    event.playerResponse = playerResponse ?? '';
+    return this.eventRepo.save(event);
+  }
+
+  // Get event catalog (for frontend reference)
+  getCatalog(): Record<string, unknown> {
+    return EVENT_CATALOG;
+  }
+
+  // Auto-expire old events
+  @Cron(CronExpression.EVERY_HOUR)
+  async expireOldEvents(): Promise<void> {
+    const now = new Date();
+    const expired = await this.eventRepo.find({
+      where: {
+        status: EventStatus.PENDING,
+        expiresAt: LessThan(now),
+      },
+    });
+
+    for (const event of expired) {
+      event.status = EventStatus.EXPIRED;
+      event.resolvedAt = new Date();
+      await this.eventRepo.save(event);
+    }
+
+    if (expired.length > 0) {
+      this.logger.log(`Expired ${expired.length} events`);
+    }
+  }
+
+  // Trigger event for specific user (called by EventDispatcher)
+  async triggerForUser(userId: string, type: EventType): Promise<GameEvent> {
+    const catalog = EVENT_CATALOG[type];
+    const expiresAt =
+      catalog.durationMin > 0
+        ? new Date(Date.now() + catalog.durationMin * 60000)
+        : undefined;
+
+    return this.eventRepo.save(
+      this.eventRepo.create({
+        userId,
+        type,
+        expiresAt,
+        status: EventStatus.PENDING,
+      }),
+    );
+  }
+
+  // Apply event impact to user
+  async applyImpact(event: GameEvent): Promise<void> {
     const catalog = EVENT_CATALOG[event.type];
     const [key, val] = catalog.impact.split(':');
     const pct = parseFloat(val);
@@ -61,13 +118,14 @@ export class EventDispatcherService {
     if (key === 'wallet') {
       const user = await this.userService.findById(event.userId);
       const amount = Math.abs(parseFloat((user.balance * pct).toFixed(2)));
-      if (pct < 0)
+      if (pct < 0) {
         await this.userService.updateWallet(event.userId, {
           amount,
           operation: WalletOperation.DEBIT,
-          reason: event.type,
+          reason: `event:${event.type}`,
         });
+      }
     }
-    // otros keys (income_mult, business_damage, etc.) los manejan Business/Investment
+    // Other keys (income_mult, business_damage, etc.) handled by Business/Investment
   }
 }

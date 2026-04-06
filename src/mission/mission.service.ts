@@ -1,8 +1,5 @@
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
-/* eslint-disable @typescript-eslint/no-unsafe-call */
 // mission/mission.service.ts
-import { Injectable } from '@nestjs/common';
+import { Injectable, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, MoreThan } from 'typeorm';
 import { Cron, CronExpression } from '@nestjs/schedule';
@@ -28,7 +25,12 @@ export class MissionService {
     });
   }
 
-  // Llamado desde otros servicios al realizar acciones
+  // Get mission catalog
+  getCatalog(): Promise<Mission[]> {
+    return this.missionRepo.findBy({ isActive: true });
+  }
+
+  // Called from other services when actions are performed
   async trackProgress(userId: string, actionKey: string, value: number) {
     const active = await this.getDailyMissions(userId);
     for (const um of active) {
@@ -51,21 +53,26 @@ export class MissionService {
       where: { id: userMissionId, userId },
       relations: ['mission'],
     });
-    if (!um || um.status !== MissionStatus.COMPLETED) return;
+    if (!um) throw new BadRequestException('Misión no encontrada');
+    if (um.status !== MissionStatus.COMPLETED) {
+      throw new BadRequestException('Misión no completada');
+    }
     um.status = MissionStatus.CLAIMED;
     um.claimedAt = new Date();
-    if (um.mission.rewardCash > 0)
+    if (um.mission.rewardCash > 0) {
       await this.userService.updateWallet(userId, {
         amount: um.mission.rewardCash,
         operation: WalletOperation.CREDIT,
         reason: 'mission_reward',
       });
-    if (um.mission.rewardXp > 0)
+    }
+    if (um.mission.rewardXp > 0) {
       await this.userService.addXp(userId, um.mission.rewardXp);
+    }
     return this.userMissionRepo.save(um);
   }
 
-  // Asigna misiones diarias a todos los usuarios cada día a las 00:00
+  // Assign daily missions to all users every day at 00:00
   @Cron(CronExpression.EVERY_DAY_AT_MIDNIGHT)
   async assignDailyMissions() {
     const missions = await this.missionRepo.findBy({
@@ -75,8 +82,8 @@ export class MissionService {
     const users = await this.userService.findAll();
     const tomorrow = new Date(Date.now() + 86400 * 1000);
     for (const user of users) {
-      const picked = missions.sort(() => 0.5 - Math.random()).slice(0, 3); // 3 misiones al día
-      for (const m of picked)
+      const picked = missions.sort(() => 0.5 - Math.random()).slice(0, 3); // 3 missions per day
+      for (const m of picked) {
         await this.userMissionRepo.save(
           this.userMissionRepo.create({
             userId: user.id,
@@ -84,6 +91,7 @@ export class MissionService {
             expiresAt: tomorrow,
           }),
         );
+      }
     }
   }
 }

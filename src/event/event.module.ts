@@ -10,7 +10,7 @@ import { EconomyModule } from '../economy/economy.module';
 @Module({
   imports: [TypeOrmModule.forFeature([GameEvent]), UserModule, EconomyModule],
   controllers: [EventController],
-  providers: [EventService, EventDispatcherService],
+  providers: [EventService],
   exports: [EventService],
 })
 export class EventModule {}

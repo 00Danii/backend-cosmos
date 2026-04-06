@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unsafe-member-access */
 // session/session.controller.ts
 import {
   Controller,
@@ -15,18 +14,15 @@ import { StartSessionDto } from './dto/start-session.dto';
 import { HeartbeatDto } from './dto/heartbeat.dto';
 import { EndSessionDto } from './dto/end-session.dto';
 
-// idleRate lo proveerá BusinessModule una vez implementado.
-// Por ahora se pasa como parámetro temporal hasta integrar.
-const TEMP_IDLE_RATE = 10; // $10/min placeholder
-
 @UseGuards(JwtAuthGuard)
 @Controller('sessions')
 export class SessionController {
   constructor(private readonly sessionService: SessionService) {}
 
   @Post('start')
-  start(@Request() req, @Body() dto: StartSessionDto) {
-    return this.sessionService.start(req.user.id, dto, TEMP_IDLE_RATE);
+  async start(@Request() req, @Body() dto: StartSessionDto) {
+    const idleRate = await this.sessionService.getIdleRate(req.user.id);
+    return this.sessionService.start(req.user.id, dto, idleRate);
   }
 
   @Post('heartbeat')

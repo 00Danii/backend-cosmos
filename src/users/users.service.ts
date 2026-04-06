@@ -6,7 +6,7 @@ import {
   ConflictException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, MoreThan } from 'typeorm';
 import { User } from './entities/user.entity';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { UpdateWalletDto, WalletOperation } from './dto/update-wallet.dto';
@@ -120,5 +120,14 @@ export class UserService {
     const newLevel = Math.floor(user.xp / 1000) + 1;
     if (newLevel > user.level) user.level = newLevel;
     return this.userRepo.save(user);
+  }
+
+  // ── Bulk operations ─────────────────────────
+  async findAll(): Promise<User[]> {
+    return this.userRepo.find();
+  }
+
+  async findRecentlyActive(cutoff: Date): Promise<User[]> {
+    return this.userRepo.findBy({ lastActiveAt: MoreThan(cutoff) });
   }
 }

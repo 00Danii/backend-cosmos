@@ -11,6 +11,7 @@ import { HeartbeatDto } from './dto/heartbeat.dto';
 import { EndSessionDto } from './dto/end-session.dto';
 import { UserService } from 'src/users/users.service';
 import { WalletOperation } from 'src/users/dto';
+import { BusinessService } from 'src/business/business.service';
 
 @Injectable()
 export class SessionService {
@@ -18,6 +19,7 @@ export class SessionService {
     @InjectRepository(Session)
     private sessionRepo: Repository<Session>,
     private userService: UserService,
+    private businessService: BusinessService,
   ) {}
 
   // ── Start ────────────────────────────────────
@@ -164,5 +166,10 @@ export class SessionService {
       status: SessionStatus.ACTIVE,
       lastPingAt: LessThan(cutoff),
     });
+  }
+
+  // Get idle rate from business module
+  async getIdleRate(userId: string): Promise<number> {
+    return this.businessService.getIdleRate(userId);
   }
 }
