@@ -6,6 +6,8 @@ import { JwtAuthGuard } from './auth/guards/jwt-auth.guard';
 import { APP_GUARD } from '@nestjs/core';
 import { ConfigModule } from '@nestjs/config';
 import { SessionModule } from './session/session.module';
+import { BusinessModule } from './business/business.module';
+import { CharacterModule } from './character/character.module';
 
 @Module({
   imports: [
@@ -21,6 +23,8 @@ import { SessionModule } from './session/session.module';
     UserModule,
     AuthModule,
     SessionModule,
+    BusinessModule,
+    CharacterModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: JwtAuthGuard }],
 })
