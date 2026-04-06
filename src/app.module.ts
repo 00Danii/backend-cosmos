@@ -9,6 +9,7 @@ import { SessionModule } from './session/session.module';
 import { BusinessModule } from './business/business.module';
 import { CharacterModule } from './character/character.module';
 import { EconomyModule } from './economy/economy.module';
+import { InvestmentModule } from './investment/investment.module';
 
 @Module({
   imports: [
@@ -27,6 +28,7 @@ import { EconomyModule } from './economy/economy.module';
     BusinessModule,
     CharacterModule,
     EconomyModule,
+    InvestmentModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: JwtAuthGuard }],
 })
