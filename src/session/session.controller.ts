@@ -9,12 +9,17 @@ import {
   UseGuards,
   Request,
   Query,
+  Res,
+  Sse,
 } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { JwtQueryAuthGuard } from '../auth/guards/jwt-query-auth.guard';
 import { SessionService } from './session.service';
 import { StartSessionDto } from './dto/start-session.dto';
 import { HeartbeatDto } from './dto/heartbeat.dto';
 import { EndSessionDto } from './dto/end-session.dto';
+import { Response } from 'express';
+import { Observable, interval, switchMap, takeWhile, finalize } from 'rxjs';
 
 @UseGuards(JwtAuthGuard)
 @Controller('sessions')
@@ -67,5 +72,31 @@ export class SessionController {
     const updated = await this.sessionService.findActive(req.user.id);
     const collected = (updated?.idleEarned ?? 0) - before;
     return { collected, idleEarned: updated?.idleEarned ?? 0 };
+  }
+
+  @Sse('stream/balance')
+  @UseGuards(JwtQueryAuthGuard)
+  streamBalance(@Request() req, @Res() res: Response): Observable<any> {
+    return interval(1000).pipe(
+      switchMap(async () => {
+        const session = await this.sessionService.findActive(req.user.id);
+        if (!session) {
+          return { balance: 0, idleEarned: 0, activeEarned: 0, hasSession: false };
+        }
+        await this.sessionService.collectIdleIncome(session);
+        const updated = await this.sessionService.findActive(req.user.id);
+        const user = await this.sessionService.getUserBalance(req.user.id);
+        return {
+          balance: user.balance,
+          idleEarned: updated?.idleEarned ?? 0,
+          activeEarned: updated?.activeEarned ?? 0,
+          hasSession: true,
+        };
+      }),
+      takeWhile((data) => data.hasSession),
+      finalize(() => {
+        console.log(`Balance stream closed for user ${req.user.id}`);
+      }),
+    );
   }
 }

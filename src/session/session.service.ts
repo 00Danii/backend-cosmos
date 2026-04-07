@@ -175,4 +175,10 @@ export class SessionService {
   async getIdleRate(userId: string): Promise<number> {
     return this.businessService.getIdleRate(userId);
   }
+
+  // Get user balance for streaming
+  async getUserBalance(userId: string): Promise<{ balance: number }> {
+    const user = await this.userService.findById(userId);
+    return { balance: user.balance };
+  }
 }

@@ -11,6 +11,7 @@ import { AuthController } from './auth.controller';
 import { LocalStrategy } from './strategies/local.strategy';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
+import { JwtQueryAuthGuard } from './guards/jwt-query-auth.guard';
 
 @Module({
   imports: [
@@ -33,7 +34,8 @@ import { JwtAuthGuard } from './guards/jwt-auth.guard';
     LocalStrategy,
     JwtStrategy,
     JwtAuthGuard, // disponible globalmente por el registro en APP_GUARD
+    JwtQueryAuthGuard,
   ],
-  exports: [AuthService, JwtAuthGuard],
+  exports: [AuthService, JwtAuthGuard, JwtModule],
 })
 export class AuthModule {}
