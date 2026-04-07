@@ -61,6 +61,30 @@ export class User {
   @Column({ default: false })
   isActive!: boolean;
 
+  // ── Energía para click activo ───────────────
+  @Column({ type: 'decimal', default: 100, precision: 5, scale: 1 })
+  energy: number = 100; // energía actual (0-100)
+
+  @Column({ type: 'decimal', default: 100, precision: 5, scale: 1 })
+  maxEnergy: number = 100; // energía máxima
+
+  @Column({ type: 'datetime', nullable: true })
+  lastEnergyTickAt!: Date; // última vez que se recargó energía
+
+  // ── Click streak ────────────────────────────
+  @Column({ default: 0 })
+  clickStreak!: number; // clicks consecutivos rápidos
+
+  @Column({ type: 'datetime', nullable: true })
+  lastClickAt!: Date;
+
+  // ── Estadísticas de click ───────────────────
+  @Column({ type: 'decimal', default: 0, precision: 12, scale: 2 })
+  totalClickEarned!: number;
+
+  @Column({ type: 'bigint', default: 0 })
+  totalClicks!: number;
+
   @CreateDateColumn()
   createdAt!: Date;
 

@@ -17,6 +17,7 @@ import { SavingsModule } from './savings/savings.module';
 import { DailyRewardsModule } from './daily-rewards/daily-rewards.module';
 import { DatabaseModule } from './database/database.module';
 import { LeaderboardModule } from './leaderboard/leaderboard.module';
+import { ClickerModule } from './clicker/clicker.module';
 
 @Module({
   imports: [
@@ -43,6 +44,7 @@ import { LeaderboardModule } from './leaderboard/leaderboard.module';
     DailyRewardsModule,
     DatabaseModule,
     LeaderboardModule,
+    ClickerModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: JwtAuthGuard }],
 })
