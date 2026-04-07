@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-unsafe-member-access */
+/* eslint-disable @typescript-eslint/no-unsafe-argument */
 // savings/savings.controller.ts
 import {
   Controller,
@@ -34,11 +36,7 @@ export class SavingsController {
     @Query('page') page?: number,
     @Query('limit') limit?: number,
   ) {
-    return this.savingsService.getTransactions(
-      req.user.sub,
-      page,
-      limit,
-    );
+    return this.savingsService.getTransactions(req.user.sub, page, limit);
   }
 
   @Post('deposit')

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 // savings/savings.service.ts
 import {
   Injectable,
@@ -68,7 +69,12 @@ export class SavingsService {
     account.streakDays = 0; // Reset streak on withdrawal
 
     await this.accountRepo.save(account);
-    await this.logTransaction(account.id, 'WITHDRAWAL', amount, account.balance);
+    await this.logTransaction(
+      account.id,
+      'WITHDRAWAL',
+      amount,
+      account.balance,
+    );
 
     // Credit to user wallet
     await this.userService.updateWallet(userId, {
@@ -156,17 +162,13 @@ export class SavingsService {
 
       // Daily interest = (balance * annualRate) / 365
       const dailyRate = account.interestRate / 365;
-      const interest = parseFloat(
-        (account.balance * dailyRate).toFixed(2),
-      );
+      const interest = parseFloat((account.balance * dailyRate).toFixed(2));
 
       if (interest <= 0) continue;
 
       // Streak bonus: +1% per day without withdrawal (max +10%)
       const streakBonus = Math.min(account.streakDays * 0.01, 0.1);
-      const bonusInterest = parseFloat(
-        (interest * streakBonus).toFixed(2),
-      );
+      const bonusInterest = parseFloat((interest * streakBonus).toFixed(2));
 
       const totalInterest = interest + bonusInterest;
 
@@ -185,7 +187,6 @@ export class SavingsService {
       );
 
       // Update user's total earned
-      const user = await this.userService.findById(account.userId);
       await this.userService.updateWallet(account.userId, {
         amount: totalInterest,
         operation: WalletOperation.CREDIT,

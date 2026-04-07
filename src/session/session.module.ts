@@ -9,11 +9,7 @@ import { UserModule } from 'src/users/users.module';
 import { BusinessModule } from 'src/business/business.module';
 
 @Module({
-  imports: [
-    TypeOrmModule.forFeature([Session]),
-    UserModule,
-    BusinessModule,
-  ],
+  imports: [TypeOrmModule.forFeature([Session]), UserModule, BusinessModule],
   controllers: [SessionController],
   providers: [SessionService, IdleService],
   exports: [SessionService],

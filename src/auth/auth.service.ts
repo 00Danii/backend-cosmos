@@ -1,5 +1,4 @@
 /* eslint-disable @typescript-eslint/no-unsafe-member-access */
-/* eslint-disable @typescript-eslint/no-unsafe-call */
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
 // auth/auth.service.ts
 import {
@@ -14,7 +13,7 @@ import * as bcrypt from 'bcrypt';
 import { v4 as uuidv4 } from 'uuid';
 import { UserService } from 'src/users/users.service';
 import { RefreshToken } from './entities/refresh-token.entity';
-import { RegisterDto } from './dto/register.dt0';
+import { RegisterDto } from './dto/register.dto';
 import { JwtPayload } from './strategies/jwt.strategy';
 import { ConfigService } from '@nestjs/config';
 

@@ -16,6 +16,7 @@ import { MissionModule } from './mission/mission.module';
 import { SavingsModule } from './savings/savings.module';
 import { DailyRewardsModule } from './daily-rewards/daily-rewards.module';
 import { DatabaseModule } from './database/database.module';
+import { LeaderboardModule } from './leaderboard/leaderboard.module';
 
 @Module({
   imports: [
@@ -41,6 +42,7 @@ import { DatabaseModule } from './database/database.module';
     SavingsModule,
     DailyRewardsModule,
     DatabaseModule,
+    LeaderboardModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: JwtAuthGuard }],
 })

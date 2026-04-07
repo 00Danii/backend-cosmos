@@ -32,21 +32,8 @@ import { JwtAuthGuard } from './guards/jwt-auth.guard';
     AuthService,
     LocalStrategy,
     JwtStrategy,
-    JwtAuthGuard, // disponible globalmente si se registra en APP_GUARD
+    JwtAuthGuard, // disponible globalmente por el registro en APP_GUARD
   ],
   exports: [AuthService, JwtAuthGuard],
 })
 export class AuthModule {}
-
-/* ── .env ──────────────────────────────────────────
-   JWT_SECRET=tu_secreto_muy_largo_y_seguro_aqui
-   DB_PATH=./database.sqlite
-   ────────────────────────────────────────────── */
-
-/* ── app.module.ts: registrar guard globalmente ────
-   providers: [
-     { provide: APP_GUARD, useClass: JwtAuthGuard }
-   ]
-   Con esto, TODAS las rutas requieren JWT por defecto.
-   Usa @Public() para las que no lo necesiten.
-   ────────────────────────────────────────────── */

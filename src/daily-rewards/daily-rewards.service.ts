@@ -1,7 +1,7 @@
 // daily-rewards/daily-rewards.service.ts
 import { Injectable, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, MoreThan } from 'typeorm';
+import { Repository } from 'typeorm';
 import {
   DailyRewardConfig,
   UserDailyReward,
@@ -92,7 +92,9 @@ export class DailyRewardsService {
     });
 
     if (!todayConfig) {
-      throw new BadRequestException('Configuración de recompensa no encontrada');
+      throw new BadRequestException(
+        'Configuración de recompensa no encontrada',
+      );
     }
 
     // Calculate streak bonus (10% per day, max 50%)
