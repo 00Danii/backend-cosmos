@@ -55,4 +55,17 @@ export class SessionController {
   getStats(@Request() req) {
     return this.sessionService.getStats(req.user.id);
   }
+
+  @Post('collect-idle')
+  async collectIdle(@Request() req) {
+    const session = await this.sessionService.findActive(req.user.id);
+    if (!session) {
+      return { collected: 0, message: 'No hay sesión activa' };
+    }
+    const before = session.idleEarned;
+    await this.sessionService.collectIdleIncome(session);
+    const updated = await this.sessionService.findActive(req.user.id);
+    const collected = (updated?.idleEarned ?? 0) - before;
+    return { collected, idleEarned: updated?.idleEarned ?? 0 };
+  }
 }

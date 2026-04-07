@@ -137,6 +137,9 @@ export class SessionService {
       operation: WalletOperation.CREDIT,
       reason: 'idle_income',
     });
+
+    // Persistir el timestamp para que el próximo cobro calcule desde aquí
+    await this.sessionRepo.save(session);
   }
 
   async forceClose(session: Session, status: SessionStatus): Promise<void> {

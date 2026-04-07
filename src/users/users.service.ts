@@ -28,7 +28,7 @@ export class UserService {
       passwordHash: data.passwordHash,
       username: data.username,
       isActive: true,
-      balance: 0,
+      balance: 500,
       savings: 0,
       totalEarned: 0,
       totalSpent: 0,

@@ -26,8 +26,8 @@ export class User {
   avatarUrl!: string;
 
   // ── Wallet ──────────────────────────────────
-  @Column({ type: 'decimal', default: 0, precision: 12, scale: 2 })
-  balance!: number;
+  @Column({ type: 'decimal', default: 500, precision: 12, scale: 2 })
+  balance: number = 500; // saldo inicial de $500
 
   @Column({ type: 'decimal', default: 0, precision: 12, scale: 2 })
   totalEarned!: number;
